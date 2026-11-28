@@ -2,6 +2,8 @@
 
 An implementation of the Numerov 1D eigensolver in Rust and Python. The Rust implementation runs approx. 100x faster. Pass an energy range to find all eigenvalues and eigenfunctions within it.
 
+The implementation was inspired in part by the Numerov method presented in Ira Levine's *Quantum Chemistry*.
+
 ## Python
 
 ```sh

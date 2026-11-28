@@ -216,12 +216,17 @@ if __name__ == '__main__':
     all_converged = False
 
     counter = 0
+    solver_started = time.perf_counter()
+    initial_scan_elapsed = 0.0
+    refinement_elapsed = 0.0
     while not all_converged:
         if len(Efuncs) == 0:
+            scan_started = time.perf_counter()
             initial_scan(lowerE, upperE, dguess, s, Efuncs)
-            start = time.time()
+            initial_scan_elapsed += time.perf_counter() - scan_started
 
         else:
+            refinement_started = time.perf_counter()
             # Increase density of guesses 10x within range off interest to get closer
             # to the true Eigenvalue
             dguess /= 10.
@@ -237,8 +242,12 @@ if __name__ == '__main__':
                     eigenfunc.set_bounds(upperE, lowerE, upper_tail, lower_tail)
 
             all_converged = check_all_converged(Efuncs, tolerance)
+            refinement_elapsed += time.perf_counter() - refinement_started
         counter += 1
-    print(f"All functions converged in {time.time()-start} s")
+    print(f"Initial scan: {initial_scan_elapsed:.6f} s")
+    print(f"Refinement: {refinement_elapsed:.6f} s")
+    print(f"Solver total: {time.perf_counter()-solver_started:.6f} s")
+    print("All functions converged")
 
     set_all_eigenfuncs(s, Efuncs)
     plt_all_eigenfuncs(x, V, Efuncs)

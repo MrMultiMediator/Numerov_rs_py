@@ -1,7 +1,8 @@
-#![allow(unused_variables)]
 #![allow(non_snake_case)]
+#![allow(unused_variables)]
 use ndarray::Array1;
 use std::env;
+use std::time::{Duration, Instant};
 
 enum PotentialForm {
     Quadratic,
@@ -88,11 +89,17 @@ fn numerov(x: Array1<f64>, v: Array1<f64>, s: f64, mut dguess: f64, tolerance: f
     let mut Efuncs: Vec<EFunc> = Vec::new();
     let mut all_converged: bool = false;
     let mut counter: i32 = 0;
+    let total_started = Instant::now();
+    let mut initial_scan_elapsed = Duration::ZERO;
+    let mut refinement_elapsed = Duration::ZERO;
 
     while !all_converged {
         if Efuncs.is_empty() {
+            let scan_started = Instant::now();
             initial_scan(lower_e, upper_e, dguess, s, &mut Efuncs); 
+            initial_scan_elapsed += scan_started.elapsed();
         } else {
+            let refinement_started = Instant::now();
             dguess /= 10.;
 
             for (index, eigenfunc) in Efuncs.iter_mut().enumerate() {
@@ -109,9 +116,13 @@ fn numerov(x: Array1<f64>, v: Array1<f64>, s: f64, mut dguess: f64, tolerance: f
                 }
             }
             all_converged = check_all_converged(&Efuncs, tolerance);
+            refinement_elapsed += refinement_started.elapsed();
         }
         counter += 1;
     }
+    println!("Initial scan: {:.6} s", initial_scan_elapsed.as_secs_f64());
+    println!("Refinement: {:.6} s", refinement_elapsed.as_secs_f64());
+    println!("Solver total: {:.6} s", total_started.elapsed().as_secs_f64());
     println!("All functions converged");
 }
 
